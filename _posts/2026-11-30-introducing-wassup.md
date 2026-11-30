@@ -9,6 +9,8 @@ window, together with a snapshot of basic resource usage. The point is not to
 replace a full profiler, but to make repeated startup measurements cheap enough
 that the measurement tool itself is close to background noise.
 
+[![Wassup?](https://media.giphy.com/media/MI4BWxZhZjnvXot8JT/giphy-downsized.gif)](https://media.giphy.com/media/MI4BWxZhZjnvXot8JT/giphy-downsized.gif)
+
 Microsoft's post [The new Run dialog: faster, cleaner, and more
 capable](https://devblogs.microsoft.com/commandline/the-new-run-dialog-faster-cleaner-and-more-capable/)
 reported a 94 ms median time-to-show for the modern Run dialog, versus 103 ms
