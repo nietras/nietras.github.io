@@ -1,6 +1,6 @@
 ---
 layout: post
-title: `wassup` (Windows Application Startup System Usage Profiler) - Tiny ~15 KB CLI Tool with ~3 KB Baseline GUI App
+title: wassup (Windows Application Startup System Usage Profiler) - Tiny ~15 KB CLI Tool with ~3 KB Baseline GUI App
 ---
 
 [wassup](https://github.com/nietras/wassup) is a tiny command-line tool for
