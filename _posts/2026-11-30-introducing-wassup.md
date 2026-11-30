@@ -5,9 +5,7 @@ title: wassup (Windows Application Startup System Usage Profiler) - Tiny ~15 KB 
 
 [wassup](https://github.com/nietras/wassup) is a tiny command-line tool for
 profiling how quickly a Windows GUI application launches a visible top-level
-window, together with a snapshot of basic resource usage. The point is not to
-replace a full profiler, but to make repeated startup measurements cheap enough
-that the measurement tool itself is close to background noise.
+window, together with a snapshot of basic resource usage.
 
 [![Wassup?](https://media.giphy.com/media/MI4BWxZhZjnvXot8JT/giphy-downsized.gif)](https://media.giphy.com/media/MI4BWxZhZjnvXot8JT/giphy-downsized.gif)
 
@@ -19,34 +17,34 @@ that the post did not provide enough measurement methodology to reproduce or
 independently interpret them: it did not define the start and end points,
 measurement conditions, population, or raw distribution.
 
-`wassup` is a response to that gap in two ways. First, it makes the measurement
-explicit: from launching the process to a visible top-level window associated
-with it, captured with the Windows performance counter. Second, `minwin`
-establishes a deliberately tiny baseline, so that the result for a real
-application can be compared with the cost of creating a process and showing the
-simplest possible window on the same machine.
+`wassup.exe` is a response to that gap in two ways. First, it makes the
+measurement explicit: from launching the process to a visible top-level window
+associated with it. Second, `minwin.exe` establishes a deliberately tiny
+baseline, so that the result for a real application can be compared with the
+cost of creating a process and showing the simplest possible window on the same
+machine.
 
 The x64 `wassup.exe` is about **15 KB**, while its bundled `minwin.exe` test
 application is only about **3 KB**. To stay this minimal, both use only stack
 allocation and no C runtime.
 
-`minwin` is even more constrained. It creates the smallest useful Windows GUI
-window, making it a lower bound for both Windows startup and wassup's visible
-window measurement. This is what a run of that lower bound looks like next to
-Notepad and Paint.
+`minwin.exe` is even more constrained. It creates the smallest useful Windows
+GUI window, making it a lower bound for both Windows startup and wassup's
+visible window measurement. This is what a run of that lower bound looks like
+next to Notepad and Paint.
 
 ## Example Measurements
 
-The command shape is deliberately simple: wassup options first, then a
-mandatory `--`, then the target command line:
+The command shape is deliberately simple: wassup options first, then a mandatory
+`--`, then the target command line:
 
 ```text
-wassup -n 5 --kill -- notepad.exe
+./wassup.exe -n 5 --kill -- ./minwin.exe
 ```
 
-The following five-run test was taken on an AMD Ryzen 9 9950X3D2 with 64 GB
-RAM, an NVIDIA GeForce RTX 5070 Ti, and Windows 11 Pro 26H2 (build 26300).
-The values are copied directly from wassup's output:
+The following five-run test was taken on an AMD Ryzen 9 9950X3D2 with 64 GB RAM,
+an NVIDIA GeForce RTX 5070 Ti, and Windows 11 Pro 26H2 (build 26300). The values
+are copied directly from wassup's output:
 
 ```text
 # .\minwin.exe
@@ -91,16 +89,16 @@ The values are copied directly from wassup's output:
 
 For a warm-start comparison, the minimum is the useful reference because the
 first run can include cold cache and other one-time startup effects. A Windows
-process can have a visible window in **8.6 ms** with `minwin`. Its mean resource
+process can have a visible window in **8.6 ms** with `minwin.exe`. Its mean resource
 snapshot is just 87 handles, 4 threads, and 18 loaded modules, using about 5.4
 MB of private memory and an 8.2 MB working set. That is after ordinary process
-creation and the transition to a visible window; `minwin` is not pre-running
+creation and the transition to a visible window; `minwin.exe` is not pre-running
 inside the profiler.
 
-Notepad reaches the milestone in **123.2 ms**, or 14.3 times the warm `minwin`
+Notepad reaches the milestone in **123.2 ms**, or 14.3 times the warm `minwin.exe`
 lower bound. Its mean snapshot has grown to about 657 handles, 20 threads, 121
 modules, 50.8 MB private bytes, and 80.9 MB working set. Paint takes
-**341.5 ms**, 2.8 times Notepad and 39.6 times `minwin`, with mean values of
+**341.5 ms**, 2.8 times Notepad and 39.6 times `minwin.exe`, with mean values of
 about 1,152 handles, 127 threads, 146 modules, 131.0 MB private bytes, and
 126.1 MB working set.
 
