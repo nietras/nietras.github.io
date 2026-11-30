@@ -1,6 +1,6 @@
 ---
 layout: post
-title: wassup (Windows Application Startup System Usage Profiler) - Tiny ~15 KB CLI Tool with ~3 KB Baseline GUI App
+title: `wassup` (Windows Application Startup System Usage Profiler) - Tiny ~15 KB CLI Tool with ~3 KB Baseline GUI App
 ---
 
 [wassup](https://github.com/nietras/wassup) is a tiny command-line tool for
@@ -29,13 +29,13 @@ application is only about **3 KB**. To stay this minimal, both use only stack
 allocation and no C runtime.
 
 `minwin.exe` is even more constrained. It creates the smallest useful Windows
-GUI window, making it a lower bound for both Windows startup and wassup's
+GUI window, making it a lower bound for both Windows startup and `wassup`'s
 visible window measurement. This is what a run of that lower bound looks like
 next to Notepad and Paint.
 
 ## Example Measurements
 
-The command shape is deliberately simple: wassup options first, then a mandatory
+The command shape is deliberately simple: `wassup` options first, then a mandatory
 `--`, then the target command line:
 
 ```text
@@ -44,7 +44,7 @@ The command shape is deliberately simple: wassup options first, then a mandatory
 
 The following five-run test was taken on an AMD Ryzen 9 9950X3D2 with 64 GB RAM,
 an NVIDIA GeForce RTX 5070 Ti, and Windows 11 Pro 26H2 (build 26300). The values
-are copied directly from wassup's output:
+are copied directly from `wassup`'s output:
 
 ```text
 # .\minwin.exe
@@ -118,7 +118,7 @@ even for a very small tool.
 
 The association column records another useful difference. Notepad's visible
 window is `Descendant` of the original command, while `minwin` and Paint are
-`Direct`. Without job-based descendant handling, wassup would miss or
+`Direct`. Without job-based descendant handling, `wassup` would miss or
 misattribute launches like Notepad.
 
 ## One Deliberate Milestone
@@ -129,7 +129,7 @@ completed rendering, input responsiveness, or proof that the application is
 useful yet. The resource columns are a snapshot at that milestone, not peak
 usage.
 
-That narrow definition is part of what keeps wassup tiny and its measurement
+That narrow definition is part of what keeps `wassup tiny and its measurement
 overhead small. It also means the result should be compared against the same
 milestone, machine, and conditions rather than treated as a universal startup
 score. See the [wassup
