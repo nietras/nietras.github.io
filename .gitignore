@@ -12,6 +12,7 @@ package.json
 bin
 obj
 *.bkp
+.bdn
 **/BenchmarkDotNet.Artifacts/*.log
 /images/2021-11-bendingdotnet-common-flat-build-output/build
 /images/2022-01-bendingdotnet-move-native-libraries-to-sub-directory/build

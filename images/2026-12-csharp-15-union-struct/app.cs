@@ -10,7 +10,7 @@ public class UnionBenchmarks
 {
     ClassIntOrUintOrFloat _classUnion = new(1);
     StructIntOrUintOrFloat _structUnion = new(1);
-    StructIntOrUintOrFloat _directTagUnion = new(1);
+    UnsafeIntOrUintOrFloat _unsafeUnion = new(1);
 
     [Benchmark(Baseline = true)]
     public void ClassUnion()
@@ -37,7 +37,18 @@ public class UnionBenchmarks
     [Benchmark]
     public void DirectTagUnion()
     {
-        _directTagUnion = _directTagUnion.Increment();
+        _structUnion.Increment();
+    }
+
+    [Benchmark]
+    public void UnsafeUnion()
+    {
+        _unsafeUnion = _unsafeUnion switch
+        {
+            int value => new((uint)(value + 1)),
+            uint value => new((float)(value + 1)),
+            float value => new((int)(value + 1)),
+        };
     }
 }
 
@@ -47,11 +58,11 @@ public union ClassIntOrUintOrFloat(int, uint, float);
 [StructLayout(LayoutKind.Explicit)]
 public struct StructIntOrUintOrFloat : IUnion
 {
-    [FieldOffset(0)] readonly int _intValue;
-    [FieldOffset(0)] readonly uint _uintValue;
-    [FieldOffset(0)] readonly float _floatValue;
+    [FieldOffset(0)] int _intValue;
+    [FieldOffset(0)] uint _uintValue;
+    [FieldOffset(0)] float _floatValue;
     enum Tag : byte { None = 0, Int = 1, Uint = 2, Float = 3 }
-    [FieldOffset(4)] readonly Tag _tag;
+    [FieldOffset(4)] Tag _tag;
 
     public StructIntOrUintOrFloat(int value)
     {
@@ -78,13 +89,24 @@ public struct StructIntOrUintOrFloat : IUnion
     public readonly bool TryGetValue(out float value)
     { value = _floatValue; return _tag == Tag.Float; }
 
-    public readonly StructIntOrUintOrFloat Increment() => _tag switch
+    public void Increment()
     {
-        Tag.Int => new((uint)(_intValue + 1)),
-        Tag.Uint => new((float)(_uintValue + 1)),
-        Tag.Float => new((int)(_floatValue + 1)),
-        _ => throw new InvalidOperationException()
-    };
+        switch (_tag)
+        {
+            case Tag.Int:
+                _uintValue = (uint)(_intValue + 1);
+                _tag = Tag.Uint;
+                break;
+            case Tag.Uint:
+                _floatValue = (float)(_uintValue + 1);
+                _tag = Tag.Float;
+                break;
+            case Tag.Float:
+                _intValue = (int)(_floatValue + 1);
+                _tag = Tag.Int;
+                break;
+        }
+    }
 
     public readonly object? Value =>
         throw new NotImplementedException("Never use boxing");
@@ -95,5 +117,40 @@ public struct StructIntOrUintOrFloat : IUnion
     //    Tag.Float => _floatValue,
     //    _ => null
     //};
+}
 
+[Union]
+public struct UnsafeIntOrUintOrFloat : IUnion
+{
+    uint _value;
+    enum Tag : byte { None = 0, Int = 1, Uint = 2, Float = 3 }
+    Tag _tag;
+
+    public UnsafeIntOrUintOrFloat(int value)
+    {
+        _value = Unsafe.As<int, uint>(ref value);
+        _tag = Tag.Int;
+    }
+    public UnsafeIntOrUintOrFloat(uint value)
+    {
+        _value = value;
+        _tag = Tag.Uint;
+    }
+    public UnsafeIntOrUintOrFloat(float value)
+    {
+        _value = Unsafe.As<float, uint>(ref value);
+        _tag = Tag.Float;
+    }
+
+    public readonly bool HasValue => _tag != Tag.None;
+
+    public bool TryGetValue(out int value)
+    { value = Unsafe.As<uint, int>(ref _value); return _tag == Tag.Int; }
+    public bool TryGetValue(out uint value)
+    { value = _value; return _tag == Tag.Uint; }
+    public bool TryGetValue(out float value)
+    { value = Unsafe.As<uint, float>(ref _value); return _tag == Tag.Float; }
+
+    public readonly object? Value =>
+        throw new NotImplementedException("Never use boxing");
 }
