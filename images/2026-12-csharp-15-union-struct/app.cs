@@ -5,6 +5,7 @@ using BenchmarkDotNet.Running;
 
 BenchmarkRunner.Run<UnionBenchmarks>();
 
+[IterationTime(300)]
 [MemoryDiagnoser]
 public class UnionBenchmarks
 {
@@ -49,6 +50,12 @@ public class UnionBenchmarks
             uint value => new((float)(value + 1)),
             float value => new((int)(value + 1)),
         };
+    }
+
+    [Benchmark]
+    public void UnsafeDirectTagUnion()
+    {
+        _unsafeUnion.Increment();
     }
 }
 
@@ -150,6 +157,26 @@ public struct UnsafeIntOrUintOrFloat : IUnion
     { value = _value; return _tag == Tag.Uint; }
     public bool TryGetValue(out float value)
     { value = Unsafe.As<uint, float>(ref _value); return _tag == Tag.Float; }
+
+    public void Increment()
+    {
+        switch (_tag)
+        {
+            case Tag.Int:
+                _value = (uint)(Unsafe.As<uint, int>(ref _value) + 1);
+                _tag = Tag.Uint;
+                break;
+            case Tag.Uint:
+                float value = (float)(_value + 1);
+                _value = Unsafe.As<float, uint>(ref value);
+                _tag = Tag.Float;
+                break;
+            case Tag.Float:
+                _value = (uint)(int)(Unsafe.As<uint, float>(ref _value) + 1);
+                _tag = Tag.Int;
+                break;
+        }
+    }
 
     public readonly object? Value =>
         throw new NotImplementedException("Never use boxing");
