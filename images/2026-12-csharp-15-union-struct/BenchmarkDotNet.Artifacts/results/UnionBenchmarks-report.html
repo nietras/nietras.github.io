@@ -15,7 +15,7 @@
 <pre><code>
 BenchmarkDotNet v0.16.0-preview.2, Windows 11 (10.0.26300.10251)
 AMD Ryzen 9 9950X3D2 4.29GHz, 1 CPU, 32 logical and 16 physical cores
-Memory: 61.61 GB Total, 49.45 GB Available
+Memory: 61.61 GB Total, 49.41 GB Available
 .NET SDK 11.0.101
   [Host]     : .NET 11.0.1 (11.0.1, 11.0.126.57004), X64 RyuJIT x86-64-v4
   Job-BNOXRR : .NET 11.0.1 (11.0.1, 11.0.126.57004), X64 RyuJIT x86-64-v4
@@ -26,11 +26,11 @@ Memory: 61.61 GB Total, 49.45 GB Available
 <table>
 <thead><tr><th>Method        </th><th>Mean</th><th>Error</th><th>StdDev</th><th>Ratio</th><th>RatioSD</th><th>Gen0</th><th>Allocated</th><th>Alloc Ratio</th>
 </tr>
-</thead><tbody><tr><td>ClassUnion</td><td>3.242 ns</td><td>0.0640 ns</td><td>0.1154 ns</td><td>1.00</td><td>0.00</td><td>0.0005</td><td>24 B</td><td>1.00</td>
-</tr><tr><td>StructUnion</td><td>6.928 ns</td><td>0.0038 ns</td><td>0.0032 ns</td><td>2.14</td><td>0.07</td><td>-</td><td>-</td><td>0.00</td>
-</tr><tr><td>DirectTagUnion</td><td>2.603 ns</td><td>0.0060 ns</td><td>0.0056 ns</td><td>0.80</td><td>0.03</td><td>-</td><td>-</td><td>0.00</td>
-</tr><tr><td>UnsafeUnion</td><td>3.080 ns</td><td>0.0065 ns</td><td>0.0060 ns</td><td>0.95</td><td>0.03</td><td>-</td><td>-</td><td>0.00</td>
-</tr><tr><td>UnsafeDirectTagUnion</td><td>2.776 ns</td><td>0.0066 ns</td><td>0.0058 ns</td><td>0.86</td><td>0.03</td><td>-</td><td>-</td><td>0.00</td>
+</thead><tbody><tr><td>ClassUnion</td><td>3.375 ns</td><td>0.0654 ns</td><td>0.0753 ns</td><td>1.00</td><td>0.00</td><td>0.0005</td><td>24 B</td><td>1.00</td>
+</tr><tr><td>StructUnion</td><td>6.933 ns</td><td>0.0116 ns</td><td>0.0097 ns</td><td>2.06</td><td>0.05</td><td>-</td><td>-</td><td>0.00</td>
+</tr><tr><td>DirectTagUnion</td><td>2.685 ns</td><td>0.0133 ns</td><td>0.0125 ns</td><td>0.80</td><td>0.02</td><td>-</td><td>-</td><td>0.00</td>
+</tr><tr><td>UnsafeUnion</td><td>3.105 ns</td><td>0.0178 ns</td><td>0.0166 ns</td><td>0.92</td><td>0.02</td><td>-</td><td>-</td><td>0.00</td>
+</tr><tr><td>UnsafeDirectTagUnion</td><td>2.830 ns</td><td>0.0038 ns</td><td>0.0031 ns</td><td>0.84</td><td>0.02</td><td>-</td><td>-</td><td>0.00</td>
 </tr></tbody></table>
 </body>
 </html>

@@ -96,6 +96,7 @@ public struct StructIntOrUintOrFloat : IUnion
     public readonly bool TryGetValue(out float value)
     { value = _floatValue; return _tag == Tag.Float; }
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Increment()
     {
         switch (_tag)
@@ -158,6 +159,7 @@ public struct UnsafeIntOrUintOrFloat : IUnion
     public bool TryGetValue(out float value)
     { value = Unsafe.As<uint, float>(ref _value); return _tag == Tag.Float; }
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Increment()
     {
         switch (_tag)
