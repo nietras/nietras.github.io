@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using BenchmarkDotNet.Attributes;
 using BenchmarkDotNet.Running;
 
@@ -7,16 +8,18 @@ BenchmarkRunner.Run<UnionBenchmarks>();
 [MemoryDiagnoser]
 public class UnionBenchmarks
 {
-    ClassIntOrBool _classUnion = new(1);
-    StructIntOrBool _structUnion = new(1);
+    ClassIntOrUintOrFloat _classUnion = new(1);
+    StructIntOrUintOrFloat _structUnion = new(1);
+    StructIntOrUintOrFloat _directTagUnion = new(1);
 
     [Benchmark(Baseline = true)]
     public void ClassUnion()
     {
         _classUnion = _classUnion switch
         {
-            int i => ++i > 7 ? new(true) : new(i),
-            bool b => b ? new(1) : new(true),
+            int value => new((uint)(value + 1)),
+            uint value => new((float)(value + 1)),
+            float value => new((int)(value + 1)),
         };
     }
 
@@ -25,52 +28,72 @@ public class UnionBenchmarks
     {
         _structUnion = _structUnion switch
         {
-            int i => ++i > 7 ? new(true) : new(i),
-            bool b => b ? new(1) : new(true),
+            int value => new((uint)(value + 1)),
+            uint value => new((float)(value + 1)),
+            float value => new((int)(value + 1)),
         };
+    }
+
+    [Benchmark]
+    public void DirectTagUnion()
+    {
+        _directTagUnion = _directTagUnion.Increment();
     }
 }
 
-union ClassIntOrBool(int, bool);
+public union ClassIntOrUintOrFloat(int, uint, float);
 
 [Union]
-public struct StructIntOrBool : IUnion
+[StructLayout(LayoutKind.Explicit)]
+public struct StructIntOrUintOrFloat : IUnion
 {
-    private readonly int _intValue;
-    private readonly bool _boolValue;
-    private enum Tag : byte { None = 0, Int = 1, Bool = 2 }
-    private readonly Tag _tag;
+    [FieldOffset(0)] readonly int _intValue;
+    [FieldOffset(0)] readonly uint _uintValue;
+    [FieldOffset(0)] readonly float _floatValue;
+    enum Tag : byte { None = 0, Int = 1, Uint = 2, Float = 3 }
+    [FieldOffset(4)] readonly Tag _tag;
 
-    public StructIntOrBool(int value)
+    public StructIntOrUintOrFloat(int value)
     {
         _intValue = value;
         _tag = Tag.Int;
     }
-
-    public StructIntOrBool(bool value)
+    public StructIntOrUintOrFloat(uint value)
     {
-        _boolValue = value;
-        _tag = Tag.Bool;
+        _uintValue = value;
+        _tag = Tag.Uint;
+    }
+    public StructIntOrUintOrFloat(float value)
+    {
+        _floatValue = value;
+        _tag = Tag.Float;
     }
 
-    public object? Value => _tag switch
+    public readonly bool HasValue => _tag != Tag.None;
+
+    public readonly bool TryGetValue(out int value)
+    { value = _intValue; return _tag == Tag.Int; }
+    public readonly bool TryGetValue(out uint value)
+    { value = _uintValue; return _tag == Tag.Uint; }
+    public readonly bool TryGetValue(out float value)
+    { value = _floatValue; return _tag == Tag.Float; }
+
+    public readonly StructIntOrUintOrFloat Increment() => _tag switch
     {
-        Tag.Int => _intValue,
-        Tag.Bool => _boolValue,
-        _ => null
+        Tag.Int => new((uint)(_intValue + 1)),
+        Tag.Uint => new((float)(_uintValue + 1)),
+        Tag.Float => new((int)(_floatValue + 1)),
+        _ => throw new InvalidOperationException()
     };
 
-    public bool HasValue => _tag != Tag.None;
+    public readonly object? Value =>
+        throw new NotImplementedException("Never use boxing");
+    //_tag switch
+    //{
+    //    Tag.Int => _intValue,
+    //    Tag.Uint => _uintValue,
+    //    Tag.Float => _floatValue,
+    //    _ => null
+    //};
 
-    public bool TryGetValue(out int value)
-    {
-        value = _intValue;
-        return _tag == Tag.Int;
-    }
-
-    public bool TryGetValue(out bool value)
-    {
-        value = _boolValue;
-        return _tag == Tag.Bool;
-    }
 }
